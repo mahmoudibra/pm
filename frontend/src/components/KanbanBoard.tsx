@@ -17,6 +17,7 @@ import { KanbanCardPreview } from "@/components/KanbanCardPreview";
 import { CardDetailModal } from "@/components/CardDetailModal";
 import { ChatSidebar } from "@/components/ChatSidebar";
 import { BoardSelector } from "@/components/BoardSelector";
+import { ActivityFeed } from "@/components/ActivityFeed";
 import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from "@/lib/api";
 import { Button, Input } from "@/design-system";
 import {
@@ -40,6 +41,7 @@ export const KanbanBoard = ({
   const boardRef = useRef<BoardData | null>(null);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [addingColumn, setAddingColumn] = useState(false);
   const [newColumnTitle, setNewColumnTitle] = useState("");
@@ -287,6 +289,14 @@ export const KanbanBoard = ({
                 </Button>
                 <Button
                   variant="outlined"
+                  color="primary"
+                  size="small"
+                  onClick={() => setActivityOpen(true)}
+                >
+                  Activity
+                </Button>
+                <Button
+                  variant="outlined"
                   color="neutral"
                   size="small"
                   onClick={onLogout}
@@ -416,6 +426,12 @@ export const KanbanBoard = ({
         onClose={() => setChatOpen(false)}
         onBoardUpdated={() => fetchBoard(currentBoardId)}
         boardId={currentBoardId}
+      />
+
+      <ActivityFeed
+        boardId={currentBoardId}
+        open={activityOpen}
+        onClose={() => setActivityOpen(false)}
       />
     </div>
   );
