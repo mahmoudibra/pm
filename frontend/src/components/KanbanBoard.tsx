@@ -312,11 +312,11 @@ export const KanbanBoard = ({
       <div className="pointer-events-none absolute left-0 top-0 h-[420px] w-[420px] -translate-x-1/3 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,_rgba(32,157,215,0.25)_0%,_rgba(32,157,215,0.05)_55%,_transparent_70%)]" />
       <div className="pointer-events-none absolute bottom-0 right-0 h-[520px] w-[520px] translate-x-1/4 translate-y-1/4 rounded-full bg-[radial-gradient(circle,_rgba(117,57,145,0.18)_0%,_rgba(117,57,145,0.05)_55%,_transparent_75%)]" />
 
-      <main className="relative mx-auto flex min-h-screen max-w-[1600px] flex-col gap-8 px-8 pb-16 pt-10">
-        <header className="flex flex-col gap-6 rounded-[32px] border border-[var(--stroke)] bg-white/90 p-8 shadow-[var(--elevation-3)] backdrop-blur">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div className="flex-1 min-w-[300px]">
-              <div className="flex items-center gap-3 mb-3">
+      <main className="relative mx-auto flex min-h-screen max-w-[1600px] flex-col gap-4 px-4 pb-8 pt-6 sm:gap-8 sm:px-8 sm:pb-16 sm:pt-10">
+        <header className="flex flex-col gap-4 rounded-3xl border border-[var(--stroke)] bg-white/90 p-4 shadow-[var(--elevation-3)] backdrop-blur sm:gap-6 sm:rounded-[32px] sm:p-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-6">
+            <div className="flex-1 min-w-[250px]">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <BoardSelector
                   currentBoardId={currentBoardId}
                   onBoardChange={handleBoardChange}
@@ -325,17 +325,17 @@ export const KanbanBoard = ({
                   Multi-Board Kanban
                 </p>
               </div>
-              <h1 className="mt-3 font-display text-4xl font-semibold text-[var(--navy-dark)]">
+              <h1 className="mt-3 font-display text-2xl font-semibold text-[var(--navy-dark)] sm:text-4xl">
                 {boardTitle}
               </h1>
               {boardDescription && (
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--gray-text)]">
+                <p className="mt-2 text-sm leading-relaxed text-[var(--gray-text)] sm:mt-3 sm:max-w-2xl">
                   {boardDescription}
                 </p>
               )}
             </div>
-            <div className="flex flex-col items-end gap-4">
-              <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col gap-4 sm:items-end">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <span className="text-sm font-medium text-[var(--gray-text)]">{username}</span>
                 <Button
                   variant="filled"
@@ -363,30 +363,31 @@ export const KanbanBoard = ({
                   Logout
                 </Button>
               </div>
-              <div className="rounded-2xl border border-[var(--stroke)] bg-gradient-to-br from-[var(--surface)] to-white px-6 py-4 shadow-[var(--elevation-1)]">
+              <div className="rounded-2xl border border-[var(--stroke)] bg-gradient-to-br from-[var(--surface)] to-white px-4 py-3 shadow-[var(--elevation-1)] sm:px-6 sm:py-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gray-text)]">
                   Focus
                 </p>
-                <p className="mt-2 text-lg font-semibold text-[var(--primary-blue)]">
+                <p className="mt-2 text-base font-semibold text-[var(--primary-blue)] sm:text-lg">
                   {board.columns.length} columns • {Object.keys(board.cards).length} cards
                 </p>
               </div>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             {board.columns.map((column) => (
               <div
                 key={column.id}
-                className="flex items-center gap-2 rounded-full border border-[var(--stroke)] bg-gradient-to-r from-[var(--surface)] to-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--navy-dark)] shadow-[var(--elevation-1)]"
+                className="flex items-center gap-2 rounded-full border border-[var(--stroke)] bg-gradient-to-r from-[var(--surface)] to-white px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--navy-dark)] shadow-[var(--elevation-1)] sm:px-4 sm:py-2"
               >
                 <span className="h-2 w-2 rounded-full bg-[var(--accent-yellow)]" />
-                {column.title}
+                <span className="hidden sm:inline">{column.title}</span>
+                <span className="sm:hidden">{column.title.slice(0, 8)}</span>
               </div>
             ))}
           </div>
 
           {/* Search Bar */}
-          <div className="mt-4">
+          <div className="mt-2 sm:mt-4">
             <SearchBar
               boardId={currentBoardId}
               onCardClick={(cardId) => setSelectedCardId(cardId)}
@@ -401,7 +402,14 @@ export const KanbanBoard = ({
           onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
         >
-          <section className="grid gap-6" style={{ gridTemplateColumns: `repeat(${colCount + 1}, minmax(280px, 1fr))` }}>
+          <section
+            className="grid gap-4 sm:gap-6"
+            style={{
+              gridTemplateColumns: window.innerWidth < 640
+                ? '1fr'
+                : `repeat(${colCount + 1}, minmax(280px, 1fr))`
+            }}
+          >
             {board.columns.map((column) => (
               <KanbanColumn
                 key={column.id}
