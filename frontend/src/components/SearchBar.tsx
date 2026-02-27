@@ -3,6 +3,7 @@
 import { useState, forwardRef } from "react";
 import { apiGet } from "@/lib/api";
 import { Input, Icon, IconButton } from "@/design-system";
+import { useDebounce } from "@/hooks/useDebounce";
 
 interface SearchResult {
   id: number;
@@ -37,9 +38,7 @@ export const SearchBar = ({ boardId, onCardClick }: SearchBarProps) => {
     isOverdue: false,
   });
 
-  const handleSearch = async (searchQuery: string) => {
-    setQuery(searchQuery);
-
+  const performSearch = async (searchQuery: string) => {
     if (!boardId || searchQuery.trim().length < 2) {
       setResults([]);
       setShowResults(false);
@@ -62,6 +61,14 @@ export const SearchBar = ({ boardId, onCardClick }: SearchBarProps) => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Debounced search to avoid excessive API calls
+  const debouncedSearch = useDebounce(performSearch, 300);
+
+  const handleSearch = (searchQuery: string) => {
+    setQuery(searchQuery);
+    debouncedSearch(searchQuery);
   };
 
   const getPriorityColor = (priority: string) => {
@@ -99,7 +106,7 @@ export const SearchBar = ({ boardId, onCardClick }: SearchBarProps) => {
             onClick={() => {
               const newPriority = filters.priority === "high" ? null : "high";
               setFilters({ ...filters, priority: newPriority });
-              if (query) handleSearch(query);
+              if (query) performSearch(query);
             }}
             className={`rounded-lg px-2 py-1 text-xs font-semibold transition ${
               filters.priority === "high"
@@ -113,7 +120,7 @@ export const SearchBar = ({ boardId, onCardClick }: SearchBarProps) => {
             onClick={() => {
               const newOverdue = !filters.isOverdue;
               setFilters({ ...filters, isOverdue: newOverdue });
-              if (query) handleSearch(query);
+              if (query) performSearch(query);
             }}
             className={`rounded-lg px-2 py-1 text-xs font-semibold transition ${
               filters.isOverdue
