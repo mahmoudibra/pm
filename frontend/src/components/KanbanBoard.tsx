@@ -16,8 +16,9 @@ import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
 import { CardDetailModal } from "@/components/CardDetailModal";
 import { ChatSidebar } from "@/components/ChatSidebar";
+import { BoardSelector } from "@/components/BoardSelector";
 import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from "@/lib/api";
-import { Button, Input, Icon } from "@/design-system";
+import { Button, Input } from "@/design-system";
 import {
   apiBoardToBoardData,
   moveCardLocally,
@@ -33,6 +34,9 @@ export const KanbanBoard = ({
   onLogout: () => void;
 }) => {
   const [board, setBoard] = useState<BoardData | null>(null);
+  const [currentBoardId, setCurrentBoardId] = useState<number | null>(null);
+  const [boardTitle, setBoardTitle] = useState<string>("Kanban Studio");
+  const [boardDescription, setBoardDescription] = useState<string>("");
   const boardRef = useRef<BoardData | null>(null);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
@@ -46,11 +50,17 @@ export const KanbanBoard = ({
     })
   );
 
-  const fetchBoard = useCallback(async () => {
-    const res = await apiGet("/api/board");
+  const fetchBoard = useCallback(async (boardId: number | null = null) => {
+    const url = boardId ? `/api/board?board_id=${boardId}` : "/api/board";
+    const res = await apiGet(url);
     if (res.ok) {
       const data = await res.json();
       setBoard(apiBoardToBoardData(data.columns));
+      if (data.board) {
+        setCurrentBoardId(data.board.id);
+        setBoardTitle(data.board.title);
+        setBoardDescription(data.board.description || "");
+      }
     }
   }, []);
 
@@ -62,6 +72,10 @@ export const KanbanBoard = ({
   useEffect(() => {
     boardRef.current = board;
   }, [board]);
+
+  const handleBoardChange = async (boardId: number) => {
+    await fetchBoard(boardId);
+  };
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveCardId(event.active.id as string);
@@ -97,7 +111,7 @@ export const KanbanBoard = ({
       target_column_id: move.targetColumnId,
       target_position: move.targetPosition,
     });
-    await fetchBoard();
+    await fetchBoard(currentBoardId);
   };
 
   const handleRenameColumn = async (columnId: string, title: string) => {
@@ -113,7 +127,7 @@ export const KanbanBoard = ({
     try {
       await apiPut(`/api/columns/${columnId}`, { title });
     } catch {
-      await fetchBoard();
+      await fetchBoard(currentBoardId);
     }
   };
 
@@ -123,11 +137,12 @@ export const KanbanBoard = ({
         column_id: Number(columnId),
         title,
         details: details || "",
+        priority: "medium",
       });
     } catch {
-      await fetchBoard();
+      await fetchBoard(currentBoardId);
     }
-    await fetchBoard();
+    await fetchBoard(currentBoardId);
   };
 
   const handleDeleteCard = async (columnId: string, cardId: string) => {
@@ -151,38 +166,53 @@ export const KanbanBoard = ({
     } catch {
       // Rollback handled by fetchBoard below
     }
-    await fetchBoard();
+    await fetchBoard(currentBoardId);
   };
 
-  const handleUpdateCard = async (cardId: string, title: string, details: string) => {
+  const handleUpdateCard = async (
+    cardId: string,
+    title: string,
+    details: string,
+    priority?: string,
+    due_date?: string | null
+  ) => {
     setBoard((prev) => {
       if (!prev) return prev;
       return {
         ...prev,
         cards: {
           ...prev.cards,
-          [cardId]: { ...prev.cards[cardId], title, details },
+          [cardId]: {
+            ...prev.cards[cardId],
+            title,
+            details,
+            ...(priority && { priority }),
+            ...(due_date !== undefined && { due_date }),
+          },
         },
       };
     });
     try {
-      await apiPut(`/api/cards/${cardId}`, { title, details });
+      const payload: any = { title, details };
+      if (priority) payload.priority = priority;
+      if (due_date !== undefined) payload.due_date = due_date;
+      await apiPut(`/api/cards/${cardId}`, payload);
     } catch {
-      await fetchBoard();
+      await fetchBoard(currentBoardId);
     }
   };
 
   const handleAddColumn = async () => {
     const title = newColumnTitle.trim();
-    if (!title) return;
+    if (!title || !currentBoardId) return;
     try {
-      await apiPost("/api/columns", { title });
+      await apiPost("/api/columns", { board_id: currentBoardId, title });
     } catch {
-      await fetchBoard();
+      await fetchBoard(currentBoardId);
     }
     setNewColumnTitle("");
     setAddingColumn(false);
-    await fetchBoard();
+    await fetchBoard(currentBoardId);
   };
 
   const handleDeleteColumn = async (columnId: string) => {
@@ -205,7 +235,7 @@ export const KanbanBoard = ({
     } catch {
       // Rollback handled by fetchBoard below
     }
-    await fetchBoard();
+    await fetchBoard(currentBoardId);
   };
 
   const activeCard = board && activeCardId ? board.cards[activeCardId] : null;
@@ -225,16 +255,23 @@ export const KanbanBoard = ({
         <header className="flex flex-col gap-6 rounded-[32px] border border-[var(--stroke)] bg-white/90 p-8 shadow-[var(--elevation-3)] backdrop-blur">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="flex-1 min-w-[300px]">
-              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[var(--gray-text)]">
-                Single Board Kanban
-              </p>
+              <div className="flex items-center gap-3 mb-3">
+                <BoardSelector
+                  currentBoardId={currentBoardId}
+                  onBoardChange={handleBoardChange}
+                />
+                <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[var(--gray-text)]">
+                  Multi-Board Kanban
+                </p>
+              </div>
               <h1 className="mt-3 font-display text-4xl font-semibold text-[var(--navy-dark)]">
-                Kanban Studio
+                {boardTitle}
               </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--gray-text)]">
-                Keep momentum visible. Rename columns, drag cards between stages,
-                and capture quick notes without getting buried in settings.
-              </p>
+              {boardDescription && (
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--gray-text)]">
+                  {boardDescription}
+                </p>
+              )}
             </div>
             <div className="flex flex-col items-end gap-4">
               <div className="flex flex-wrap items-center gap-3">
@@ -262,7 +299,7 @@ export const KanbanBoard = ({
                   Focus
                 </p>
                 <p className="mt-2 text-lg font-semibold text-[var(--primary-blue)]">
-                  One board. Five columns. Zero clutter.
+                  {board.columns.length} columns • {Object.keys(board.cards).length} cards
                 </p>
               </div>
             </div>
@@ -375,7 +412,8 @@ export const KanbanBoard = ({
       <ChatSidebar
         open={chatOpen}
         onClose={() => setChatOpen(false)}
-        onBoardUpdated={fetchBoard}
+        onBoardUpdated={() => fetchBoard(currentBoardId)}
+        boardId={currentBoardId}
       />
     </div>
   );

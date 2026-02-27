@@ -13,9 +13,10 @@ type ChatSidebarProps = {
   open: boolean;
   onClose: () => void;
   onBoardUpdated: () => void;
+  boardId: number | null;
 };
 
-export const ChatSidebar = ({ open, onClose, onBoardUpdated }: ChatSidebarProps) => {
+export const ChatSidebar = ({ open, onClose, onBoardUpdated, boardId }: ChatSidebarProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);

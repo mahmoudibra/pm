@@ -7,7 +7,10 @@ export type IconName =
   | 'check'
   | 'edit'
   | 'more-vert'
-  | 'drag-indicator';
+  | 'drag-indicator'
+  | 'dashboard'
+  | 'chevron_down'
+  | 'info';
 
 type IconProps = {
   name: IconName;
@@ -74,6 +77,26 @@ export const Icon = ({ name, size = 20, className = '' }: IconProps) => {
         <circle cx="15" cy="5" r="1.5" />
         <circle cx="15" cy="12" r="1.5" />
         <circle cx="15" cy="19" r="1.5" />
+      </svg>
+    ),
+    dashboard: (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="14" y="14" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+      </svg>
+    ),
+    chevron_down: (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    ),
+    info: (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="16" x2="12" y2="12" />
+        <line x1="12" y1="8" x2="12.01" y2="8" />
       </svg>
     ),
   };
