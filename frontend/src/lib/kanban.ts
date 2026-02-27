@@ -2,6 +2,12 @@ export type Card = {
   id: string;
   title: string;
   details: string;
+  priority?: string;
+  due_date?: string | null;
+  assigned_user?: {
+    id: number;
+    username: string;
+  };
 };
 
 export type Column = {
@@ -20,6 +26,12 @@ interface ApiCard {
   title: string;
   details: string;
   position: number;
+  priority?: string;
+  due_date?: string | null;
+  assigned_user?: {
+    id: number;
+    username: string;
+  };
 }
 
 interface ApiColumn {
@@ -34,7 +46,14 @@ export function apiBoardToBoardData(apiColumns: ApiColumn[]): BoardData {
   const columns: Column[] = apiColumns.map((col) => {
     const cardIds = col.cards.map((c) => {
       const cardId = String(c.id);
-      cards[cardId] = { id: cardId, title: c.title, details: c.details };
+      cards[cardId] = {
+        id: cardId,
+        title: c.title,
+        details: c.details,
+        priority: c.priority,
+        due_date: c.due_date,
+        assigned_user: c.assigned_user,
+      };
       return cardId;
     });
     return { id: String(col.id), title: col.title, cardIds };

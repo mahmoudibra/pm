@@ -2,25 +2,31 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Card } from "@/lib/kanban";
-import { IconButton, Textarea } from "@/design-system";
+import { IconButton, Textarea, Input } from "@/design-system";
 
 type CardDetailModalProps = {
   card: Card;
-  onSave: (cardId: string, title: string, details: string) => void;
+  onSave: (cardId: string, title: string, details: string, priority?: string, due_date?: string | null) => void;
   onClose: () => void;
 };
 
 export const CardDetailModal = ({ card, onSave, onClose }: CardDetailModalProps) => {
   const [title, setTitle] = useState(card.title);
   const [details, setDetails] = useState(card.details);
+  const [priority, setPriority] = useState(card.priority || "medium");
+  const [dueDate, setDueDate] = useState(card.due_date || "");
   const backdropRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
   const titleValueRef = useRef(title);
   const detailsValueRef = useRef(details);
+  const priorityValueRef = useRef(priority);
+  const dueDateValueRef = useRef(dueDate);
 
   useEffect(() => {
     titleValueRef.current = title;
     detailsValueRef.current = details;
+    priorityValueRef.current = priority;
+    dueDateValueRef.current = dueDate;
   });
 
   useEffect(() => {
@@ -32,15 +38,26 @@ export const CardDetailModal = ({ card, onSave, onClose }: CardDetailModalProps)
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         const trimmedTitle = titleValueRef.current.trim();
-        if (trimmedTitle !== card.title || detailsValueRef.current !== card.details) {
-          onSave(card.id, trimmedTitle || card.title, detailsValueRef.current);
+        if (
+          trimmedTitle !== card.title ||
+          detailsValueRef.current !== card.details ||
+          priorityValueRef.current !== (card.priority || "medium") ||
+          dueDateValueRef.current !== (card.due_date || "")
+        ) {
+          onSave(
+            card.id,
+            trimmedTitle || card.title,
+            detailsValueRef.current,
+            priorityValueRef.current,
+            dueDateValueRef.current || null
+          );
         }
         onClose();
       }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [onClose, onSave, card.id, card.title, card.details]);
+  }, [onClose, onSave, card.id, card.title, card.details, card.priority, card.due_date]);
 
   const handleBackdropClick = (e: React.MouseEvent) => {
     if (e.target === backdropRef.current) {
@@ -49,8 +66,13 @@ export const CardDetailModal = ({ card, onSave, onClose }: CardDetailModalProps)
   };
 
   const saveAndClose = () => {
-    if (title.trim() !== card.title || details !== card.details) {
-      onSave(card.id, title.trim() || card.title, details);
+    if (
+      title.trim() !== card.title ||
+      details !== card.details ||
+      priority !== (card.priority || "medium") ||
+      dueDate !== (card.due_date || "")
+    ) {
+      onSave(card.id, title.trim() || card.title, details, priority, dueDate || null);
     }
     onClose();
   };
@@ -59,6 +81,21 @@ export const CardDetailModal = ({ card, onSave, onClose }: CardDetailModalProps)
     if (e.key === "Enter") {
       e.preventDefault();
       (e.target as HTMLInputElement).blur();
+    }
+  };
+
+  const getPriorityColor = (p: string) => {
+    switch (p) {
+      case "urgent":
+        return "bg-red-100 text-red-800 border-red-300 hover:bg-red-200";
+      case "high":
+        return "bg-orange-100 text-orange-800 border-orange-300 hover:bg-orange-200";
+      case "medium":
+        return "bg-blue-100 text-blue-800 border-blue-300 hover:bg-blue-200";
+      case "low":
+        return "bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200";
+      default:
+        return "bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200";
     }
   };
 
@@ -76,7 +113,7 @@ export const CardDetailModal = ({ card, onSave, onClose }: CardDetailModalProps)
             onChange={(e) => setTitle(e.target.value)}
             onBlur={() => {
               if (title.trim() !== card.title) {
-                onSave(card.id, title.trim() || card.title, details);
+                onSave(card.id, title.trim() || card.title, details, priority, dueDate || null);
               }
             }}
             onKeyDown={handleTitleKeyDown}
@@ -91,6 +128,62 @@ export const CardDetailModal = ({ card, onSave, onClose }: CardDetailModalProps)
           />
         </div>
 
+        {/* Priority Selector */}
+        <div className="mt-6">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]">
+            Priority
+          </p>
+          <div className="flex gap-2">
+            {["low", "medium", "high", "urgent"].map((p) => (
+              <button
+                key={p}
+                onClick={() => {
+                  setPriority(p);
+                  onSave(card.id, title.trim() || card.title, details, p, dueDate || null);
+                }}
+                className={`rounded-lg border px-3 py-1.5 text-sm font-semibold capitalize transition ${
+                  priority === p
+                    ? getPriorityColor(p)
+                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Due Date */}
+        <div className="mt-6">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]">
+            Due Date
+          </p>
+          <div className="flex gap-2">
+            <Input
+              type="date"
+              value={dueDate}
+              onChange={(e) => {
+                setDueDate(e.target.value);
+                onSave(card.id, title.trim() || card.title, details, priority, e.target.value || null);
+              }}
+              size="small"
+              className="flex-1"
+            />
+            {dueDate && (
+              <button
+                onClick={() => {
+                  setDueDate("");
+                  onSave(card.id, title.trim() || card.title, details, priority, null);
+                }}
+                className="rounded-lg border border-gray-200 px-3 text-sm text-gray-600 hover:bg-gray-50"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Details */}
         <div className="mt-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]">
             Details
@@ -100,11 +193,11 @@ export const CardDetailModal = ({ card, onSave, onClose }: CardDetailModalProps)
             onChange={(e) => setDetails(e.target.value)}
             onBlur={() => {
               if (details !== card.details) {
-                onSave(card.id, title.trim() || card.title, details);
+                onSave(card.id, title.trim() || card.title, details, priority, dueDate || null);
               }
             }}
             placeholder="Add details..."
-            rows={8}
+            rows={6}
             className="mt-3"
           />
         </div>
