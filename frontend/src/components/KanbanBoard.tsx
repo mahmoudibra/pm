@@ -55,7 +55,7 @@ export const KanbanBoard = ({
     const res = await apiGet(url);
     if (res.ok) {
       const data = await res.json();
-      setBoard(apiBoardToBoardData(data.columns));
+      setBoard(apiBoardToBoardData(data.columns, data.tags));
       if (data.board) {
         setCurrentBoardId(data.board.id);
         setBoardTitle(data.board.title);
@@ -404,8 +404,10 @@ export const KanbanBoard = ({
       {selectedCard && (
         <CardDetailModal
           card={selectedCard}
+          boardId={currentBoardId}
           onSave={handleUpdateCard}
           onClose={() => setSelectedCardId(null)}
+          onRefresh={() => fetchBoard(currentBoardId)}
         />
       )}
 

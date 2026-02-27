@@ -412,7 +412,7 @@ def load_board(conn: sqlite3.Connection, board_id: int, user_id: int | None = No
         user_id: Optional user ID for authorization check
 
     Returns:
-        dict with 'board' metadata and 'columns' array
+        dict with 'board' metadata, 'columns' array, and 'tags' array
 
     Raises:
         ValueError: If board not found or user doesn't own the board
@@ -458,6 +458,8 @@ def load_board(conn: sqlite3.Connection, board_id: int, user_id: int | None = No
     ).fetchall()
 
     columns_map: dict[int, dict] = {}
+    card_ids = []
+
     for row in rows:
         col_id = row["col_id"]
         if col_id not in columns_map:
@@ -468,6 +470,7 @@ def load_board(conn: sqlite3.Connection, board_id: int, user_id: int | None = No
                 "cards": [],
             }
         if row["card_id"] is not None:
+            card_ids.append(row["card_id"])
             card = {
                 "id": row["card_id"],
                 "title": row["card_title"],
@@ -483,13 +486,47 @@ def load_board(conn: sqlite3.Connection, board_id: int, user_id: int | None = No
                 }
             columns_map[col_id]["cards"].append(card)
 
+    # Load tags for all cards
+    if card_ids:
+        tag_rows = conn.execute(
+            f"""SELECT ct.card_id, t.id as tag_id, t.name, t.color
+                FROM card_tags ct
+                JOIN tags t ON ct.tag_id = t.id
+                WHERE ct.card_id IN ({','.join('?' * len(card_ids))})""",
+            card_ids
+        ).fetchall()
+
+        # Organize tags by card_id
+        card_tags: dict[int, list] = {}
+        for tag_row in tag_rows:
+            card_id = tag_row["card_id"]
+            if card_id not in card_tags:
+                card_tags[card_id] = []
+            card_tags[card_id].append({
+                "id": tag_row["tag_id"],
+                "name": tag_row["name"],
+                "color": tag_row["color"]
+            })
+
+        # Add tags to cards
+        for col in columns_map.values():
+            for card in col["cards"]:
+                card["tags"] = card_tags.get(card["id"], [])
+
+    # Load all tags for the board
+    all_tags = conn.execute(
+        "SELECT id, name, color FROM tags WHERE board_id = ? ORDER BY name",
+        (board_id,)
+    ).fetchall()
+
     return {
         "board": {
             "id": board_row["id"],
             "title": board_row["title"],
             "description": board_row["description"]
         },
-        "columns": list(columns_map.values())
+        "columns": list(columns_map.values()),
+        "tags": [{"id": t["id"], "name": t["name"], "color": t["color"]} for t in all_tags]
     }
 
 

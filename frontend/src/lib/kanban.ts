@@ -8,6 +8,11 @@ export type Card = {
     id: number;
     username: string;
   };
+  tags?: Array<{
+    id: number;
+    name: string;
+    color: string;
+  }>;
 };
 
 export type Column = {
@@ -19,6 +24,11 @@ export type Column = {
 export type BoardData = {
   columns: Column[];
   cards: Record<string, Card>;
+  tags?: Array<{
+    id: number;
+    name: string;
+    color: string;
+  }>;
 };
 
 interface ApiCard {
@@ -32,6 +42,11 @@ interface ApiCard {
     id: number;
     username: string;
   };
+  tags?: Array<{
+    id: number;
+    name: string;
+    color: string;
+  }>;
 }
 
 interface ApiColumn {
@@ -41,7 +56,10 @@ interface ApiColumn {
   cards: ApiCard[];
 }
 
-export function apiBoardToBoardData(apiColumns: ApiColumn[]): BoardData {
+export function apiBoardToBoardData(
+  apiColumns: ApiColumn[],
+  tags?: Array<{ id: number; name: string; color: string }>
+): BoardData {
   const cards: Record<string, Card> = {};
   const columns: Column[] = apiColumns.map((col) => {
     const cardIds = col.cards.map((c) => {
@@ -53,12 +71,13 @@ export function apiBoardToBoardData(apiColumns: ApiColumn[]): BoardData {
         priority: c.priority,
         due_date: c.due_date,
         assigned_user: c.assigned_user,
+        tags: c.tags || [],
       };
       return cardId;
     });
     return { id: String(col.id), title: col.title, cardIds };
   });
-  return { columns, cards };
+  return { columns, cards, tags };
 }
 
 const isColumnId = (columns: Column[], id: string) =>

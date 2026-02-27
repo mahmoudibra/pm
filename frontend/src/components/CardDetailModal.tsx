@@ -4,14 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import type { Card } from "@/lib/kanban";
 import { IconButton, Textarea, Input } from "@/design-system";
 import { Comments } from "@/components/Comments";
+import { TagManager } from "@/components/TagManager";
 
 type CardDetailModalProps = {
   card: Card;
+  boardId: number | null;
   onSave: (cardId: string, title: string, details: string, priority?: string, due_date?: string | null) => void;
   onClose: () => void;
+  onRefresh: () => void;
 };
 
-export const CardDetailModal = ({ card, onSave, onClose }: CardDetailModalProps) => {
+export const CardDetailModal = ({ card, boardId, onSave, onClose, onRefresh }: CardDetailModalProps) => {
   const [title, setTitle] = useState(card.title);
   const [details, setDetails] = useState(card.details);
   const [priority, setPriority] = useState(card.priority || "medium");
@@ -200,6 +203,16 @@ export const CardDetailModal = ({ card, onSave, onClose }: CardDetailModalProps)
             placeholder="Add details..."
             rows={6}
             className="mt-3"
+          />
+        </div>
+
+        {/* Tags */}
+        <div className="mt-6">
+          <TagManager
+            boardId={boardId}
+            cardId={card.id}
+            cardTags={card.tags || []}
+            onTagsChanged={onRefresh}
           />
         </div>
 

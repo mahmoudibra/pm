@@ -125,31 +125,51 @@ export const KanbanCard = ({ card, onDelete, onClick }: KanbanCardProps) => {
           )}
 
           {/* Metadata Footer */}
-          {(card.due_date || card.assigned_user) && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-              {/* Due Date */}
-              {card.due_date && dueDateStatus && (
-                <div className={clsx(
-                  "flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1",
-                  dueDateStatus.color
-                )}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                    <line x1="16" y1="2" x2="16" y2="6" />
-                    <line x1="8" y1="2" x2="8" y2="6" />
-                    <line x1="3" y1="10" x2="21" y2="10" />
-                  </svg>
-                  <span className="font-medium">{formattedDueDate}</span>
+          {(card.due_date || card.assigned_user || (card.tags && card.tags.length > 0)) && (
+            <div className="mt-3 space-y-2">
+              {/* Due Date and Assigned User */}
+              {(card.due_date || card.assigned_user) && (
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  {/* Due Date */}
+                  {card.due_date && dueDateStatus && (
+                    <div className={clsx(
+                      "flex items-center gap-1 rounded-md bg-gray-50 px-2 py-1",
+                      dueDateStatus.color
+                    )}>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                      <span className="font-medium">{formattedDueDate}</span>
+                    </div>
+                  )}
+
+                  {/* Assigned User */}
+                  {card.assigned_user && (
+                    <div className="flex items-center gap-1 rounded-md bg-blue-50 px-2 py-1 text-blue-700">
+                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-200 text-xs font-semibold text-blue-800">
+                        {card.assigned_user.username.charAt(0).toUpperCase()}
+                      </div>
+                      <span className="font-medium">{card.assigned_user.username}</span>
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* Assigned User */}
-              {card.assigned_user && (
-                <div className="flex items-center gap-1 rounded-md bg-blue-50 px-2 py-1 text-blue-700">
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-200 text-xs font-semibold text-blue-800">
-                    {card.assigned_user.username.charAt(0).toUpperCase()}
-                  </div>
-                  <span className="font-medium">{card.assigned_user.username}</span>
+              {/* Tags */}
+              {card.tags && card.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {card.tags.map((tag) => (
+                    <span
+                      key={tag.id}
+                      className="rounded-md px-2 py-0.5 text-xs font-semibold text-white"
+                      style={{ backgroundColor: tag.color }}
+                    >
+                      {tag.name}
+                    </span>
+                  ))}
                 </div>
               )}
             </div>
