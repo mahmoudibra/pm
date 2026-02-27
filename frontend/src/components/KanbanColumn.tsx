@@ -15,6 +15,8 @@ type KanbanColumnProps = {
   onDeleteCard: (columnId: string, cardId: string) => void;
   onClickCard: (cardId: string) => void;
   onDeleteColumn: (columnId: string) => void;
+  selectedCards?: Set<string>;
+  selectionMode?: boolean;
 };
 
 export const KanbanColumn = ({
@@ -25,6 +27,8 @@ export const KanbanColumn = ({
   onDeleteCard,
   onClickCard,
   onDeleteColumn,
+  selectedCards = new Set(),
+  selectionMode = false,
 }: KanbanColumnProps) => {
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -95,12 +99,18 @@ export const KanbanColumn = ({
       <div className="mt-5 flex flex-1 flex-col gap-3">
         <SortableContext items={column.cardIds} strategy={verticalListSortingStrategy}>
           {cards.map((card) => (
-            <KanbanCard
+            <div
               key={card.id}
-              card={card}
-              onDelete={(cardId) => onDeleteCard(column.id, cardId)}
-              onClick={onClickCard}
-            />
+              className={clsx(
+                selectionMode && selectedCards.has(card.id) && "ring-2 ring-[var(--primary-blue)] ring-offset-2"
+              )}
+            >
+              <KanbanCard
+                card={card}
+                onDelete={(cardId) => onDeleteCard(column.id, cardId)}
+                onClick={onClickCard}
+              />
+            </div>
           ))}
         </SortableContext>
         {cards.length === 0 && (

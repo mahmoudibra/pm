@@ -21,6 +21,7 @@ import { ActivityFeed } from "@/components/ActivityFeed";
 import { SearchBar } from "@/components/SearchBar";
 import { ExportImport } from "@/components/ExportImport";
 import { Dashboard } from "@/components/Dashboard";
+import { BulkActions } from "@/components/BulkActions";
 import { useKeyboardShortcuts, ShortcutHelp } from "@/hooks/useKeyboardShortcuts";
 import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from "@/lib/api";
 import { Button, Input } from "@/design-system";
@@ -51,6 +52,8 @@ export const KanbanBoard = ({
   const [addingColumn, setAddingColumn] = useState(false);
   const [newColumnTitle, setNewColumnTitle] = useState("");
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [selectedCards, setSelectedCards] = useState<Set<string>>(new Set());
+  const [selectionMode, setSelectionMode] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -129,6 +132,17 @@ export const KanbanBoard = ({
       description: "Activity feed",
     },
     {
+      key: "s",
+      ctrl: true,
+      action: () => {
+        setSelectionMode(!selectionMode);
+        if (selectionMode) {
+          setSelectedCards(new Set());
+        }
+      },
+      description: "Toggle selection mode",
+    },
+    {
       key: "?",
       action: () => {
         setShowShortcuts(true);
@@ -136,6 +150,22 @@ export const KanbanBoard = ({
       description: "Show shortcuts",
     },
   ]);
+
+  const handleCardClick = (cardId: string) => {
+    if (selectionMode) {
+      setSelectedCards((prev) => {
+        const newSet = new Set(prev);
+        if (newSet.has(cardId)) {
+          newSet.delete(cardId);
+        } else {
+          newSet.add(cardId);
+        }
+        return newSet;
+      });
+    } else {
+      setSelectedCardId(cardId);
+    }
+  };
 
   const handleBoardChange = async (boardId: number) => {
     await fetchBoard(boardId);
@@ -431,8 +461,10 @@ export const KanbanBoard = ({
                 onRename={handleRenameColumn}
                 onAddCard={handleAddCard}
                 onDeleteCard={handleDeleteCard}
-                onClickCard={(cardId) => setSelectedCardId(cardId)}
+                onClickCard={handleCardClick}
                 onDeleteColumn={handleDeleteColumn}
+                selectedCards={selectedCards}
+                selectionMode={selectionMode}
               />
             ))}
 
@@ -528,10 +560,30 @@ export const KanbanBoard = ({
         onClose={() => setDashboardOpen(false)}
       />
 
+      <BulkActions
+        selectedCards={selectedCards}
+        columns={board.columns}
+        boardId={currentBoardId}
+        onClearSelection={() => {
+          setSelectedCards(new Set());
+          setSelectionMode(false);
+        }}
+        onRefresh={() => fetchBoard(currentBoardId)}
+      />
+
       <ShortcutHelp
         open={showShortcuts}
         onClose={() => setShowShortcuts(false)}
       />
+
+      {/* Selection Mode Indicator */}
+      {selectionMode && (
+        <div className="fixed left-8 top-8 z-30 rounded-xl border border-[var(--primary-blue)] bg-blue-50 px-4 py-2 shadow-lg">
+          <p className="text-sm font-semibold text-blue-900">
+            Selection Mode Active - Click cards to select
+          </p>
+        </div>
+      )}
     </div>
   );
 };
