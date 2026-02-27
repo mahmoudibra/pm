@@ -19,6 +19,7 @@ import { ChatSidebar } from "@/components/ChatSidebar";
 import { BoardSelector } from "@/components/BoardSelector";
 import { ActivityFeed } from "@/components/ActivityFeed";
 import { SearchBar } from "@/components/SearchBar";
+import { useKeyboardShortcuts, ShortcutHelp } from "@/hooks/useKeyboardShortcuts";
 import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from "@/lib/api";
 import { Button, Input } from "@/design-system";
 import {
@@ -46,6 +47,7 @@ export const KanbanBoard = ({
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [addingColumn, setAddingColumn] = useState(false);
   const [newColumnTitle, setNewColumnTitle] = useState("");
+  const [showShortcuts, setShowShortcuts] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -75,6 +77,62 @@ export const KanbanBoard = ({
   useEffect(() => {
     boardRef.current = board;
   }, [board]);
+
+  // Keyboard shortcuts
+  useKeyboardShortcuts([
+    {
+      key: "k",
+      ctrl: true,
+      action: () => {
+        const searchInput = document.querySelector('input[placeholder="Search cards..."]') as HTMLInputElement;
+        searchInput?.focus();
+      },
+      description: "Focus search",
+    },
+    {
+      key: "n",
+      ctrl: true,
+      action: () => {
+        if (board && board.columns.length > 0) {
+          const firstAddButton = document.querySelector('button:has-text("Add a card")') as HTMLButtonElement;
+          firstAddButton?.click();
+        }
+      },
+      description: "New card",
+    },
+    {
+      key: "b",
+      ctrl: true,
+      action: () => {
+        const boardButton = document.querySelector('button:has([class*="dashboard"])') as HTMLButtonElement;
+        boardButton?.click();
+      },
+      description: "Board selector",
+    },
+    {
+      key: "/",
+      ctrl: true,
+      action: () => {
+        setChatOpen(true);
+      },
+      description: "Open AI chat",
+    },
+    {
+      key: "e",
+      ctrl: true,
+      action: () => {
+        setActivityOpen(true);
+      },
+      description: "Activity feed",
+    },
+    {
+      key: "?",
+      action: () => {
+        setShowShortcuts(true);
+      },
+      description: "Show shortcuts",
+    },
+  ]);
 
   const handleBoardChange = async (boardId: number) => {
     await fetchBoard(boardId);
@@ -441,6 +499,11 @@ export const KanbanBoard = ({
         boardId={currentBoardId}
         open={activityOpen}
         onClose={() => setActivityOpen(false)}
+      />
+
+      <ShortcutHelp
+        open={showShortcuts}
+        onClose={() => setShowShortcuts(false)}
       />
     </div>
   );

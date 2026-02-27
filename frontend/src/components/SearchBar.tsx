@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, forwardRef } from "react";
 import { apiGet } from "@/lib/api";
 import { Input, Icon, IconButton } from "@/design-system";
 
