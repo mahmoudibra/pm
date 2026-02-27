@@ -9,7 +9,7 @@ from usecases.cards import CreateCard, UpdateCard, DeleteCard, MoveCard
 logger = logging.getLogger(__name__)
 
 
-def apply_kanban_updates(conn: sqlite3.Connection, user_id: int, updates: list[dict]) -> list[str]:
+def apply_kanban_updates(conn: sqlite3.Connection, user_id: int, board_id: int, updates: list[dict]) -> list[str]:
     """Apply a list of kanban updates from the AI. Returns a list of errors (empty if all OK)."""
     errors: list[str] = []
     for update in updates:
@@ -21,6 +21,9 @@ def apply_kanban_updates(conn: sqlite3.Connection, user_id: int, updates: list[d
                     column_id=update.get("column_id"),
                     title=update.get("title", ""),
                     details=update.get("details", ""),
+                    priority=update.get("priority", "medium"),
+                    due_date=update.get("due_date"),
+                    assigned_user_id=update.get("assigned_user_id"),
                 )
             elif action == "update":
                 UpdateCard(conn).execute(
@@ -28,6 +31,21 @@ def apply_kanban_updates(conn: sqlite3.Connection, user_id: int, updates: list[d
                     card_id=update.get("card_id"),
                     title=update.get("title"),
                     details=update.get("details"),
+                    priority=update.get("priority"),
+                    due_date=update.get("due_date"),
+                    assigned_user_id=update.get("assigned_user_id"),
+                )
+            elif action == "set_priority":
+                UpdateCard(conn).execute(
+                    user_id,
+                    card_id=update.get("card_id"),
+                    priority=update.get("priority"),
+                )
+            elif action == "set_due_date":
+                UpdateCard(conn).execute(
+                    user_id,
+                    card_id=update.get("card_id"),
+                    due_date=update.get("due_date"),
                 )
             elif action == "delete":
                 DeleteCard(conn).execute(user_id, card_id=update.get("card_id"))
@@ -39,7 +57,7 @@ def apply_kanban_updates(conn: sqlite3.Connection, user_id: int, updates: list[d
                     target_position=update.get("target_position", 0),
                 )
             elif action == "create_column":
-                CreateColumn(conn).execute(user_id, title=update.get("title", ""))
+                CreateColumn(conn).execute(user_id, board_id, title=update.get("title", ""))
             elif action == "delete_column":
                 DeleteColumn(conn).execute(user_id, column_id=update.get("column_id"))
             elif action == "move_column":

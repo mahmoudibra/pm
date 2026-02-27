@@ -21,9 +21,9 @@ class ChatWithAI:
     def __init__(self, conn: sqlite3.Connection):
         self.conn = conn
 
-    def execute(self, user_id: int, message: str) -> dict:
-        board_data = load_board(self.conn, user_id)
-        history = load_chat_history(self.conn, user_id)
+    def execute(self, user_id: int, board_id: int, message: str) -> dict:
+        board_data = load_board(self.conn, board_id, user_id)
+        history = load_chat_history(self.conn, user_id, board_id)
 
         # Truncate history if it exceeds token budget
         total_chars = sum(len(m["content"]) for m in history)
@@ -35,17 +35,17 @@ class ChatWithAI:
 
         update_errors = None
         if ai_response.get("kanban_updates"):
-            errors = apply_kanban_updates(self.conn, user_id, ai_response["kanban_updates"])
+            errors = apply_kanban_updates(self.conn, user_id, board_id, ai_response["kanban_updates"])
             if errors:
                 update_errors = errors
 
-        save_chat_message(self.conn, user_id, "user", message)
-        save_chat_message(self.conn, user_id, "assistant", ai_response["message"])
+        save_chat_message(self.conn, user_id, "user", message, board_id)
+        save_chat_message(self.conn, user_id, "assistant", ai_response["message"], board_id)
         self.conn.commit()
 
         # Reload board after updates
         if ai_response.get("kanban_updates"):
-            board_data = load_board(self.conn, user_id)
+            board_data = load_board(self.conn, board_id, user_id)
 
         result: dict = {
             "message": ai_response["message"],
@@ -61,6 +61,6 @@ class GetChatHistory:
     def __init__(self, conn: sqlite3.Connection):
         self.conn = conn
 
-    def execute(self, user_id: int) -> dict:
-        history = load_chat_history(self.conn, user_id)
+    def execute(self, user_id: int, board_id: int | None = None) -> dict:
+        history = load_chat_history(self.conn, user_id, board_id)
         return {"messages": history}

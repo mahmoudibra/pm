@@ -26,8 +26,9 @@ export const ChatSidebar = ({ open, onClose, onBoardUpdated, boardId }: ChatSide
 
   // Load chat history when sidebar opens
   useEffect(() => {
-    if (open && !historyLoaded) {
-      apiGet("/api/ai/history")
+    if (open && !historyLoaded && boardId) {
+      const url = `/api/ai/history?board_id=${boardId}`;
+      apiGet(url)
         .then(async (res) => {
           if (res.ok) {
             const data = await res.json();
@@ -41,7 +42,7 @@ export const ChatSidebar = ({ open, onClose, onBoardUpdated, boardId }: ChatSide
           setHistoryLoaded(true);
         });
     }
-  }, [open, historyLoaded]);
+  }, [open, historyLoaded, boardId]);
 
   // Scroll to bottom on new messages
   useEffect(() => {
@@ -57,7 +58,7 @@ export const ChatSidebar = ({ open, onClose, onBoardUpdated, boardId }: ChatSide
 
   const handleSend = async () => {
     const text = input.trim();
-    if (!text || loading) return;
+    if (!text || loading || !boardId) return;
 
     const userMessage: Message = { role: "user", content: text };
     setMessages((prev) => [...prev, userMessage]);
@@ -65,7 +66,10 @@ export const ChatSidebar = ({ open, onClose, onBoardUpdated, boardId }: ChatSide
     setLoading(true);
 
     try {
-      const res = await apiPost("/api/ai/chat", { message: text });
+      const res = await apiPost("/api/ai/chat", {
+        message: text,
+        board_id: boardId,
+      });
       if (res.ok) {
         const data = await res.json();
         const assistantMessage: Message = {
