@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Card } from "@/lib/kanban";
 import { IconButton, Textarea, Input } from "@/design-system";
+import { Comments } from "@/components/Comments";
 
 type CardDetailModalProps = {
   card: Card;
@@ -200,6 +201,11 @@ export const CardDetailModal = ({ card, onSave, onClose }: CardDetailModalProps)
             rows={6}
             className="mt-3"
           />
+        </div>
+
+        {/* Comments */}
+        <div className="mt-6">
+          <Comments cardId={card.id} />
         </div>
       </div>
     </div>
