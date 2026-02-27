@@ -4,7 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Kanban Studio -- a project management MVP. Next.js 16 static frontend served by a Python FastAPI backend, packaged in Docker. SQLite database, AI chat sidebar via OpenRouter, drag-and-drop with dnd-kit.
+**Kanban Studio** - A comprehensive multi-board project management application. Next.js 16 static frontend served by a Python FastAPI backend, packaged in Docker. SQLite database (PostgreSQL-ready), AI chat via OpenRouter, drag-and-drop with dnd-kit.
+
+## Key Features
+
+- **Multi-board system** - Unlimited boards per user with seamless switching
+- **Enhanced cards** - Priorities, due dates, assignments, tags, comments
+- **Collaboration** - Comments, activity feed, user assignments
+- **Organization** - Tags with colors, search, filtering
+- **AI Assistant** - Natural language board operations
+- **Data Portability** - Export/Import boards as JSON
+- **Power User** - Keyboard shortcuts, advanced search
+- **Mobile Ready** - Responsive design, touch-optimized
 
 ## Commands
 
@@ -39,38 +50,60 @@ Python deps managed with `uv`. No standalone backend dev server command -- run v
 
 **Frontend** (`frontend/src/`): Next.js 16 with `output: "export"` (static site). React 19, TypeScript, Tailwind CSS v4. Path alias `@/*` maps to `./src/*`.
 
-**Backend** (`backend/`): FastAPI. Three modules:
-- `main.py` -- all API routes, static file serving, session management (in-memory dict)
-- `db.py` -- SQLite connection, schema auto-creation, seed data, auth helpers
-- `ai.py` -- OpenRouter integration using `openai/gpt-4.1-nano`
+**Backend** (`backend/`): FastAPI with modular structure:
+- `main.py` -- App setup, routing, static file serving
+- `db.py` -- Database functions, migrations (v1 → v2), queries
+- `auth.py` -- Session management
+- `board_updates.py` -- AI action handler
+- `routes/` -- API endpoint definitions (8 modules)
+- `usecases/` -- Business logic layer (10 modules)
 
-**Database**: SQLite at `/app/data/pm.db` (Docker volume). Tables: `users`, `columns`, `cards`, `chat_messages`. Foreign keys enforced. Cascade deletes.
+**Database**: SQLite at `/app/data/pm.db` (Docker volume). Schema v2 with 10 tables: `users`, `boards`, `columns`, `cards`, `tags`, `card_tags`, `comments`, `chat_messages`, `activity_logs`, `schema_version`. Foreign keys enforced. Cascade deletes. Automatic migration from v1.
 
 **Deployment**: Single-stage Docker image (python:3.12-slim). Frontend pre-built as static files, served by FastAPI at `/`. Database persisted via Docker volume.
 
 ### Frontend State
 
-All board state lives in `KanbanBoard.tsx` via `useState`. No external state library. The board fetches from `/api/board` on mount. Card moves are applied optimistically via `moveCardLocally()` in `lib/kanban.ts`, then synced to the backend.
+All board state lives in `KanbanBoard.tsx` via `useState`. Board data fetched from `/api/board?board_id={id}`. Card moves are applied optimistically via `moveCardLocally()` in `lib/kanban.ts`, then synced to backend. Board switching updates current board state.
 
 ### API
 
-Auth: `/api/register`, `/api/login`, `/api/logout`, `/api/me`
-Board: `/api/board`, `/api/columns`, `/api/columns/{id}`, `/api/columns/move`
-Cards: `/api/cards`, `/api/cards/{id}`, `/api/cards/move`
-AI: `/api/ai/chat`, `/api/ai/history`, `/api/ai/test`
-Health: `/api/health`
+**Auth:** `/api/register`, `/api/login`, `/api/logout`, `/api/me`, `/api/health`
 
-API client wrappers are in `frontend/src/lib/api.ts`.
+**Boards:** `/api/boards`, `/api/boards/{id}`, `/api/boards/{id}/duplicate`, `/api/boards/{id}/export`, `/api/boards/import`, `/api/boards/{id}/activity`, `/api/boards/{id}/search`, `/api/boards/{id}/tags`
+
+**Board Operations:** `/api/board`, `/api/columns`, `/api/columns/{id}`, `/api/columns/move`
+
+**Cards:** `/api/cards`, `/api/cards/{id}`, `/api/cards/move`, `/api/cards/{id}/comments`, `/api/cards/{id}/tags/{tag_id}`
+
+**Comments:** `/api/comments/{id}`
+
+**Tags:** `/api/tags/{id}`
+
+**AI:** `/api/ai/chat`, `/api/ai/history`, `/api/ai/test`
+
+API client wrappers in `frontend/src/lib/api.ts`.
 
 ### AI Integration
 
-The AI receives the full board state as JSON context and returns structured JSON with a message and optional `kanban_updates` array. Supported actions: create, update, delete, move (cards), create_column, delete_column, move_column.
+The AI receives full board state as JSON context including priorities, due dates, assignments, and tags. Returns structured JSON with optional `kanban_updates` array. Supported actions: create, update, delete, move (cards), set_priority, set_due_date, create_column, delete_column, move_column.
+
+### New Features Summary
+
+**Cards:** priority (4 levels), due_date (ISO 8601), assigned_user, tags (many-to-many), comments (threaded)
+
+**Boards:** Multiple boards per user, archive/delete, duplicate, export/import
+
+**Organization:** Tags with colors, search (text + filters), activity feed
+
+**UX:** Keyboard shortcuts (6), mobile responsive, visual indicators
 
 ## Testing
 
-- **Unit**: Vitest + React Testing Library, jsdom environment. Tests in `src/**/*.test.{ts,tsx}`.
-- **E2E**: Playwright (Chromium). Tests in `frontend/tests/`. Base URL `http://127.0.0.1:3000`.
-- **Backend**: pytest + httpx (dev dependencies in `pyproject.toml`).
+- **Unit:** Vitest + React Testing Library, jsdom. Tests in `src/**/*.test.{ts,tsx}` and `backend/test_*.py`.
+- **E2E:** Playwright (Chromium). Tests in `frontend/tests/`. Base URL `http://127.0.0.1:3000`.
+- **Backend:** pytest + httpx. API integration tests in `backend/test_api.py`.
+- **Coverage:** 130+ test cases, strong coverage across features.
 
 ## Coding Standards
 
@@ -88,3 +121,34 @@ The AI receives the full board state as JSON context and returns structured JSON
 - `.env` in project root contains `OPENROUTER_API_KEY`
 - Color scheme defined as CSS variables in `frontend/src/app/globals.css`
 - Fonts: Space Grotesk (display), Manrope (body) via Google Fonts
+- Schema versioning: Current version 2, migration system in `db.py`
+- Activity logging: All operations logged to `activity_logs` table
+- Board-scoped: All operations check board ownership
+
+## Database Schema (v2)
+
+**users** - id, username, password, email, full_name, timestamps
+**boards** - id, user_id, title, description, is_archived, timestamps
+**columns** - id, board_id, title, position, timestamps
+**cards** - id, column_id, title, details, position, priority, due_date, assigned_user_id, timestamps
+**tags** - id, board_id, name, color, created_at
+**card_tags** - card_id, tag_id, created_at (junction table)
+**comments** - id, card_id, user_id, content, timestamps
+**chat_messages** - id, user_id, board_id, role, content, timestamps
+**activity_logs** - id, board_id, user_id, action_type, entity_type, entity_id, details, created_at
+**schema_version** - id, version, created_at
+
+All tables use ON DELETE CASCADE where appropriate. Comprehensive indexing for performance.
+
+## Keyboard Shortcuts
+
+- `Cmd/Ctrl + K` - Focus search
+- `Cmd/Ctrl + N` - Create new card
+- `Cmd/Ctrl + B` - Open board selector
+- `Cmd/Ctrl + /` - Open AI chat
+- `Cmd/Ctrl + E` - Open activity feed
+- `?` - Show keyboard shortcuts
+
+## Mobile Support
+
+Responsive breakpoints at 768px and 640px. Touch-optimized tap targets (44px min). Mobile menu for navigation. Adaptive layouts and typography.
