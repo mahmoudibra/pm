@@ -19,6 +19,7 @@ import { ChatSidebar } from "@/components/ChatSidebar";
 import { BoardSelector } from "@/components/BoardSelector";
 import { ActivityFeed } from "@/components/ActivityFeed";
 import { SearchBar } from "@/components/SearchBar";
+import { ExportImport } from "@/components/ExportImport";
 import { useKeyboardShortcuts, ShortcutHelp } from "@/hooks/useKeyboardShortcuts";
 import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from "@/lib/api";
 import { Button, Input } from "@/design-system";
@@ -337,6 +338,10 @@ export const KanbanBoard = ({
             <div className="flex flex-col gap-4 sm:items-end">
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <span className="text-sm font-medium text-[var(--gray-text)]">{username}</span>
+                <ExportImport
+                  boardId={currentBoardId}
+                  onImportComplete={() => fetchBoard()}
+                />
                 <Button
                   variant="filled"
                   color="primary"

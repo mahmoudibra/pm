@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from auth import cleanup_expired_sessions
 from db import get_db, init_db
-from routes import auth, board, boards, comments, tags, activity, search
+from routes import auth, board, boards, comments, tags, activity, search, export
 from routes import ai as ai_routes
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -43,6 +43,7 @@ app.include_router(comments.router)
 app.include_router(tags.router)
 app.include_router(activity.router)
 app.include_router(search.router)
+app.include_router(export.router)
 app.include_router(ai_routes.router)
 
 # Static file serving (must be last -- catch-all route)
