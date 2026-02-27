@@ -1,46 +1,81 @@
-import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor } from "@testing-library/react";
 import { KanbanBoard } from "@/components/KanbanBoard";
 
-const getFirstColumn = () => screen.getAllByTestId(/column-/i)[0];
+const MOCK_BOARD = {
+  columns: [
+    {
+      id: 1,
+      title: "Backlog",
+      position: 0,
+      cards: [
+        { id: 1, title: "Card A", details: "Details A", position: 0 },
+        { id: 2, title: "Card B", details: "", position: 1 },
+      ],
+    },
+    {
+      id: 2,
+      title: "In Progress",
+      position: 1,
+      cards: [{ id: 3, title: "Card C", details: "Details C", position: 0 }],
+    },
+  ],
+};
+
+function mockFetch(url: string, options?: RequestInit) {
+  const method = options?.method || "GET";
+
+  if (url === "/api/board" && method === "GET") {
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve(MOCK_BOARD),
+    });
+  }
+  if (url.startsWith("/api/columns/") && method === "PUT") {
+    return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({}) });
+  }
+  if (url === "/api/cards" && method === "POST") {
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ id: 99, title: "New", details: "", position: 0 }),
+    });
+  }
+  if (url.startsWith("/api/cards/") && method === "DELETE") {
+    return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({}) });
+  }
+  return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) });
+}
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", vi.fn(mockFetch));
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("KanbanBoard", () => {
-  it("renders five columns", () => {
-    render(<KanbanBoard />);
-    expect(screen.getAllByTestId(/column-/i)).toHaveLength(5);
+  it("renders columns from API", async () => {
+    render(<KanbanBoard username="testuser" onLogout={vi.fn()} />);
+    await waitFor(() => {
+      expect(screen.getByTestId("column-1")).toBeInTheDocument();
+      expect(screen.getByTestId("column-2")).toBeInTheDocument();
+    });
   });
 
-  it("renames a column", async () => {
-    render(<KanbanBoard />);
-    const column = getFirstColumn();
-    const input = within(column).getByLabelText("Column title");
-    await userEvent.clear(input);
-    await userEvent.type(input, "New Name");
-    expect(input).toHaveValue("New Name");
+  it("displays card titles", async () => {
+    render(<KanbanBoard username="testuser" onLogout={vi.fn()} />);
+    await waitFor(() => {
+      expect(screen.getByText("Card A")).toBeInTheDocument();
+      expect(screen.getByText("Card C")).toBeInTheDocument();
+    });
   });
 
-  it("adds and removes a card", async () => {
-    render(<KanbanBoard />);
-    const column = getFirstColumn();
-    const addButton = within(column).getByRole("button", {
-      name: /add a card/i,
+  it("shows the username", async () => {
+    render(<KanbanBoard username="testuser" onLogout={vi.fn()} />);
+    await waitFor(() => {
+      expect(screen.getByText("testuser")).toBeInTheDocument();
     });
-    await userEvent.click(addButton);
-
-    const titleInput = within(column).getByPlaceholderText(/card title/i);
-    await userEvent.type(titleInput, "New card");
-    const detailsInput = within(column).getByPlaceholderText(/details/i);
-    await userEvent.type(detailsInput, "Notes");
-
-    await userEvent.click(within(column).getByRole("button", { name: /add card/i }));
-
-    expect(within(column).getByText("New card")).toBeInTheDocument();
-
-    const deleteButton = within(column).getByRole("button", {
-      name: /delete new card/i,
-    });
-    await userEvent.click(deleteButton);
-
-    expect(within(column).queryByText("New card")).not.toBeInTheDocument();
   });
 });

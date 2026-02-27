@@ -2,14 +2,47 @@
 
 :root {
   --accent-yellow: #ecad0a;
+  --accent-yellow-light: #f0bd38;
+  --accent-yellow-dark: #bd8a08;
+
   --primary-blue: #209dd7;
+  --primary-blue-light: #4db3e3;
+  --primary-blue-dark: #1a7eb0;
+
   --secondary-purple: #753991;
+  --secondary-purple-light: #9561a8;
+  --secondary-purple-dark: #5d2d74;
+
   --navy-dark: #032147;
   --gray-text: #888888;
+
+  --text-primary: #032147;
+  --text-secondary: #888888;
+  --text-disabled: #c4c4c4;
+
   --surface: #f7f8fb;
   --surface-strong: #ffffff;
+  --surface-hover: rgba(3, 33, 71, 0.04);
+  --surface-active: rgba(3, 33, 71, 0.08);
+
   --stroke: rgba(3, 33, 71, 0.08);
-  --shadow: 0 18px 40px rgba(3, 33, 71, 0.12);
+  --stroke-light: rgba(3, 33, 71, 0.04);
+
+  --elevation-0: none;
+  --elevation-1: 0 2px 4px rgba(3, 33, 71, 0.06);
+  --elevation-2: 0 4px 8px rgba(3, 33, 71, 0.08);
+  --elevation-3: 0 8px 16px rgba(3, 33, 71, 0.1);
+  --elevation-4: 0 12px 24px rgba(3, 33, 71, 0.12);
+  --elevation-5: 0 18px 40px rgba(3, 33, 71, 0.14);
+
+  --shadow: var(--elevation-4);
+
+  --spacing-1: 8px;
+  --spacing-2: 16px;
+  --spacing-3: 24px;
+  --spacing-4: 32px;
+  --spacing-5: 40px;
+  --spacing-6: 48px;
 }
 
 @theme inline {

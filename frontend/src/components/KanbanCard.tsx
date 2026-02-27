@@ -2,13 +2,15 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import clsx from "clsx";
 import type { Card } from "@/lib/kanban";
+import { IconButton, Icon } from "@/design-system";
 
 type KanbanCardProps = {
   card: Card;
   onDelete: (cardId: string) => void;
+  onClick: (cardId: string) => void;
 };
 
-export const KanbanCard = ({ card, onDelete }: KanbanCardProps) => {
+export const KanbanCard = ({ card, onDelete, onClick }: KanbanCardProps) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: card.id });
 
@@ -22,31 +24,48 @@ export const KanbanCard = ({ card, onDelete }: KanbanCardProps) => {
       ref={setNodeRef}
       style={style}
       className={clsx(
-        "rounded-2xl border border-transparent bg-white px-4 py-4 shadow-[0_12px_24px_rgba(3,33,71,0.08)]",
+        "group cursor-pointer rounded-2xl border border-transparent bg-white shadow-[var(--elevation-3)]",
         "transition-all duration-150",
-        isDragging && "opacity-60 shadow-[0_18px_32px_rgba(3,33,71,0.16)]"
+        "hover:shadow-[var(--elevation-4)]",
+        isDragging && "opacity-60 shadow-[var(--elevation-5)]"
       )}
       {...attributes}
       {...listeners}
+      onPointerUp={(e) => {
+        // Only open modal if this was a click, not a drag
+        if (!isDragging && Math.abs(e.movementX) < 5 && Math.abs(e.movementY) < 5) {
+          onClick(card.id);
+        }
+      }}
       data-testid={`card-${card.id}`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
+      <div className="flex items-start gap-2 p-4">
+        <div className="mt-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+          <Icon name="drag-indicator" size={16} className="text-[var(--gray-text)]" />
+        </div>
+        <div className="min-w-0 flex-1">
           <h4 className="font-display text-base font-semibold text-[var(--navy-dark)]">
             {card.title}
           </h4>
-          <p className="mt-2 text-sm leading-6 text-[var(--gray-text)]">
-            {card.details}
-          </p>
+          {card.details && (
+            <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--gray-text)]">
+              {card.details}
+            </p>
+          )}
         </div>
-        <button
-          type="button"
-          onClick={() => onDelete(card.id)}
-          className="rounded-full border border-transparent px-2 py-1 text-xs font-semibold text-[var(--gray-text)] transition hover:border-[var(--stroke)] hover:text-[var(--navy-dark)]"
-          aria-label={`Delete ${card.title}`}
-        >
-          Remove
-        </button>
+        <div className="opacity-0 transition-opacity group-hover:opacity-100">
+          <IconButton
+            icon="delete"
+            size="small"
+            variant="danger"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(card.id);
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            aria-label={`Delete ${card.title}`}
+          />
+        </div>
       </div>
     </article>
   );
