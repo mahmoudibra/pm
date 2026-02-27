@@ -4,6 +4,7 @@ type InputProps = {
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  onFocus?: (e: React.FocusEvent<HTMLInputElement>) => void;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   placeholder?: string;
   type?: 'text' | 'password' | 'email' | 'date';
@@ -28,6 +29,7 @@ export const Input = ({
   value,
   onChange,
   onBlur,
+  onFocus,
   onKeyDown,
   placeholder,
   type = 'text',
@@ -47,6 +49,7 @@ export const Input = ({
       value={value}
       onChange={onChange}
       onBlur={onBlur}
+      onFocus={onFocus}
       onKeyDown={onKeyDown}
       placeholder={placeholder}
       required={required}

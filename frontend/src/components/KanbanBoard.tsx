@@ -18,6 +18,7 @@ import { CardDetailModal } from "@/components/CardDetailModal";
 import { ChatSidebar } from "@/components/ChatSidebar";
 import { BoardSelector } from "@/components/BoardSelector";
 import { ActivityFeed } from "@/components/ActivityFeed";
+import { SearchBar } from "@/components/SearchBar";
 import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from "@/lib/api";
 import { Button, Input } from "@/design-system";
 import {
@@ -324,6 +325,14 @@ export const KanbanBoard = ({
                 {column.title}
               </div>
             ))}
+          </div>
+
+          {/* Search Bar */}
+          <div className="mt-4">
+            <SearchBar
+              boardId={currentBoardId}
+              onCardClick={(cardId) => setSelectedCardId(cardId)}
+            />
           </div>
         </header>
 
