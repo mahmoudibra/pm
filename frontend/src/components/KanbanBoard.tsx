@@ -20,6 +20,7 @@ import { BoardSelector } from "@/components/BoardSelector";
 import { ActivityFeed } from "@/components/ActivityFeed";
 import { SearchBar } from "@/components/SearchBar";
 import { ExportImport } from "@/components/ExportImport";
+import { Dashboard } from "@/components/Dashboard";
 import { useKeyboardShortcuts, ShortcutHelp } from "@/hooks/useKeyboardShortcuts";
 import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from "@/lib/api";
 import { Button, Input } from "@/design-system";
@@ -45,6 +46,7 @@ export const KanbanBoard = ({
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
+  const [dashboardOpen, setDashboardOpen] = useState(false);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [addingColumn, setAddingColumn] = useState(false);
   const [newColumnTitle, setNewColumnTitle] = useState("");
@@ -372,9 +374,15 @@ export const KanbanBoard = ({
                 <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gray-text)]">
                   Focus
                 </p>
-                <p className="mt-2 text-base font-semibold text-[var(--primary-blue)] sm:text-lg">
-                  {board.columns.length} columns • {Object.keys(board.cards).length} cards
-                </p>
+                <button
+                  onClick={() => setDashboardOpen(true)}
+                  className="mt-2 text-left transition hover:opacity-80"
+                >
+                  <p className="text-base font-semibold text-[var(--primary-blue)] sm:text-lg">
+                    {board.columns.length} columns • {Object.keys(board.cards).length} cards
+                  </p>
+                  <p className="text-xs text-[var(--gray-text)]">Click for analytics</p>
+                </button>
               </div>
             </div>
           </div>
@@ -512,6 +520,12 @@ export const KanbanBoard = ({
         boardId={currentBoardId}
         open={activityOpen}
         onClose={() => setActivityOpen(false)}
+      />
+
+      <Dashboard
+        boardId={currentBoardId}
+        open={dashboardOpen}
+        onClose={() => setDashboardOpen(false)}
       />
 
       <ShortcutHelp
