@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { apiGet, apiPost, apiPut, apiDelete } from "@/lib/api";
+import { apiGet, apiPost, apiDelete } from "@/lib/api";
 import { Button, Input, Icon } from "@/design-system";
 
 interface Tag {
@@ -95,8 +95,6 @@ export const TagManager = ({ boardId, cardId, cardTags, onTagsChanged }: TagMana
   const availableTags = allTags.filter(
     tag => !cardTags.some(ct => ct.id === tag.id)
   );
-
-  const cardTagIds = new Set(cardTags.map(t => t.id));
 
   return (
     <div>

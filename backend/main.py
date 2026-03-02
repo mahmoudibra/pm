@@ -7,7 +7,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from auth import cleanup_expired_sessions
 from db import get_db, init_db
 from routes import auth, board, boards, comments, tags, activity, search, export, stats, bulk
 from routes import ai as ai_routes

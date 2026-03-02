@@ -20,7 +20,7 @@ export const BulkActions = ({
   onClearSelection,
   onRefresh,
 }: BulkActionsProps) => {
-  const [showMenu, setShowMenu] = useState(false);
+  const [activeMenu, setActiveMenu] = useState<"priority" | "move" | null>(null);
   const [processing, setProcessing] = useState(false);
 
   if (selectedCards.size === 0) return null;
@@ -55,7 +55,7 @@ export const BulkActions = ({
       if (res.ok) {
         onClearSelection();
         onRefresh();
-        setShowMenu(false);
+        setActiveMenu(null);
       }
     } finally {
       setProcessing(false);
@@ -93,21 +93,21 @@ export const BulkActions = ({
             variant="outlined"
             color="primary"
             size="small"
-            onClick={() => setShowMenu(!showMenu)}
+            onClick={() => setActiveMenu(activeMenu === "priority" ? null : "priority")}
             disabled={processing}
           >
             Set Priority
           </Button>
-          {showMenu && (
+          {activeMenu === "priority" && (
             <>
-              <div className="fixed inset-0" onClick={() => setShowMenu(false)} />
+              <div className="fixed inset-0" onClick={() => setActiveMenu(null)} />
               <div className="absolute bottom-full left-0 mb-2 overflow-hidden rounded-xl border border-[var(--stroke)] bg-white shadow-[var(--elevation-4)]">
                 {["urgent", "high", "medium", "low"].map((priority) => (
                   <button
                     key={priority}
                     onClick={() => {
                       handleBulkUpdate({ priority });
-                      setShowMenu(false);
+                      setActiveMenu(null);
                     }}
                     className="block w-full px-4 py-2 text-left text-sm capitalize hover:bg-[var(--surface)]"
                   >
@@ -124,14 +124,14 @@ export const BulkActions = ({
             variant="outlined"
             color="primary"
             size="small"
-            onClick={() => setShowMenu(!showMenu)}
+            onClick={() => setActiveMenu(activeMenu === "move" ? null : "move")}
             disabled={processing}
           >
             Move To
           </Button>
-          {showMenu && (
+          {activeMenu === "move" && (
             <>
-              <div className="fixed inset-0" onClick={() => setShowMenu(false)} />
+              <div className="fixed inset-0" onClick={() => setActiveMenu(null)} />
               <div className="absolute bottom-full left-0 mb-2 max-h-64 overflow-y-auto rounded-xl border border-[var(--stroke)] bg-white shadow-[var(--elevation-4)]">
                 {columns.map((column) => (
                   <button

@@ -76,7 +76,7 @@ export const KanbanBoard = ({
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetching on mount is standard
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchBoard();
   }, [fetchBoard]);
 
@@ -167,9 +167,7 @@ export const KanbanBoard = ({
     }
   };
 
-  const handleBoardChange = async (boardId: number) => {
-    await fetchBoard(boardId);
-  };
+  const handleBoardChange = (boardId: number) => fetchBoard(boardId);
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveCardId(event.active.id as string);
@@ -226,16 +224,12 @@ export const KanbanBoard = ({
   };
 
   const handleAddCard = async (columnId: string, title: string, details: string) => {
-    try {
-      await apiPost("/api/cards", {
-        column_id: Number(columnId),
-        title,
-        details: details || "",
-        priority: "medium",
-      });
-    } catch {
-      await fetchBoard(currentBoardId);
-    }
+    await apiPost("/api/cards", {
+      column_id: Number(columnId),
+      title,
+      details: details || "",
+      priority: "medium",
+    });
     await fetchBoard(currentBoardId);
   };
 
@@ -255,11 +249,7 @@ export const KanbanBoard = ({
         ),
       };
     });
-    try {
-      await apiDelete(`/api/cards/${cardId}`);
-    } catch {
-      // Rollback handled by fetchBoard below
-    }
+    await apiDelete(`/api/cards/${cardId}`).catch(() => {});
     await fetchBoard(currentBoardId);
   };
 
@@ -299,11 +289,7 @@ export const KanbanBoard = ({
   const handleAddColumn = async () => {
     const title = newColumnTitle.trim();
     if (!title || !currentBoardId) return;
-    try {
-      await apiPost("/api/columns", { board_id: currentBoardId, title });
-    } catch {
-      await fetchBoard(currentBoardId);
-    }
+    await apiPost("/api/columns", { board_id: currentBoardId, title });
     setNewColumnTitle("");
     setAddingColumn(false);
     await fetchBoard(currentBoardId);
@@ -324,11 +310,7 @@ export const KanbanBoard = ({
         columns: prev.columns.filter((c) => c.id !== columnId),
       };
     });
-    try {
-      await apiDelete(`/api/columns/${columnId}`);
-    } catch {
-      // Rollback handled by fetchBoard below
-    }
+    await apiDelete(`/api/columns/${columnId}`).catch(() => {});
     await fetchBoard(currentBoardId);
   };
 
@@ -336,9 +318,6 @@ export const KanbanBoard = ({
   const selectedCard = board && selectedCardId ? board.cards[selectedCardId] : null;
 
   if (!board) return null;
-
-  // Dynamic grid columns based on board column count + add button
-  const colCount = board.columns.length;
 
   return (
     <div className="relative overflow-hidden">
@@ -445,12 +424,11 @@ export const KanbanBoard = ({
           onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
         >
+        <div className="overflow-x-auto">
           <section
             className="grid gap-4 sm:gap-6"
             style={{
-              gridTemplateColumns: window.innerWidth < 640
-                ? '1fr'
-                : `repeat(${colCount + 1}, minmax(280px, 1fr))`
+              gridTemplateColumns: `repeat(${board.columns.length + 1}, minmax(280px, 1fr))`
             }}
           >
             {board.columns.map((column) => (
@@ -521,6 +499,7 @@ export const KanbanBoard = ({
               )}
             </div>
           </section>
+        </div>
           <DragOverlay>
             {activeCard ? (
               <div className="w-[280px]">

@@ -35,9 +35,7 @@ class ChatWithAI:
 
         update_errors = None
         if ai_response.get("kanban_updates"):
-            errors = apply_kanban_updates(self.conn, user_id, board_id, ai_response["kanban_updates"])
-            if errors:
-                update_errors = errors
+            update_errors = apply_kanban_updates(self.conn, user_id, board_id, ai_response["kanban_updates"]) or None
 
         save_chat_message(self.conn, user_id, "user", message, board_id)
         save_chat_message(self.conn, user_id, "assistant", ai_response["message"], board_id)

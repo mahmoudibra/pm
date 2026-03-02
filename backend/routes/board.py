@@ -1,5 +1,4 @@
 import sqlite3
-from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
@@ -38,11 +37,11 @@ class CardCreateRequest(BaseModel):
 
 
 class CardUpdateRequest(BaseModel):
-    title: Optional[str] = Field(default=None, min_length=1, max_length=500)
-    details: Optional[str] = Field(default=None, max_length=5000)
-    priority: Optional[str] = Field(default=None)
-    due_date: Optional[str] = Field(default=None)
-    assigned_user_id: Optional[int] = Field(default=None)
+    title: str | None = Field(default=None, min_length=1, max_length=500)
+    details: str | None = Field(default=None, max_length=5000)
+    priority: str | None = Field(default=None)
+    due_date: str | None = Field(default=None)
+    assigned_user_id: int | None = Field(default=None)
 
 
 class CardMoveRequest(BaseModel):

@@ -3,6 +3,8 @@ import sqlite3
 
 from fastapi import HTTPException
 
+from db import log_activity
+
 logger = logging.getLogger(__name__)
 
 
@@ -66,8 +68,6 @@ class CreateComment:
 
     def execute(self, user_id: int, card_id: int, content: str) -> dict:
         """Create a new comment on a card."""
-        from db import log_activity
-
         board_id, _ = _get_card_and_board(self.conn, card_id, user_id)
 
         if not content.strip():
@@ -119,8 +119,6 @@ class UpdateComment:
 
     def execute(self, user_id: int, comment_id: int, content: str) -> dict:
         """Update a comment. Only the author can update their own comments."""
-        from db import log_activity
-
         # Verify comment exists and user is the author
         row = self.conn.execute(
             """SELECT cm.id, cm.card_id, c.board_id
@@ -159,8 +157,6 @@ class DeleteComment:
 
     def execute(self, user_id: int, comment_id: int) -> dict:
         """Delete a comment. Only the author can delete their own comments."""
-        from db import log_activity
-
         # Verify comment exists and user is the author
         row = self.conn.execute(
             """SELECT cm.id, cm.card_id, c.board_id

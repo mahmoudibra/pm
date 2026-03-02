@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { apiGet, apiPost } from "@/lib/api";
 import { Button, Icon } from "@/design-system";
 
@@ -12,6 +12,7 @@ interface ExportImportProps {
 export const ExportImport = ({ boardId, onImportComplete }: ExportImportProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [importing, setImporting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleExport = async () => {
     if (!boardId) return;
@@ -120,28 +121,24 @@ export const ExportImport = ({ boardId, onImportComplete }: ExportImportProps) =
                 <p className="mb-3 text-xs text-[var(--gray-text)]">
                   Upload a JSON file to create a new board. All cards, columns, and tags will be imported.
                 </p>
-                <label className="block">
-                  <input
-                    type="file"
-                    accept=".json,application/json"
-                    onChange={handleImport}
-                    disabled={importing}
-                    className="hidden"
-                  />
-                  <Button
-                    variant="outlined"
-                    color="primary"
-                    size="small"
-                    disabled={importing}
-                    className="w-full"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      (e.target as HTMLElement).previousElementSibling?.dispatchEvent(new MouseEvent('click'));
-                    }}
-                  >
-                    {importing ? "Importing..." : "Choose File"}
-                  </Button>
-                </label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handleImport}
+                  disabled={importing}
+                  className="hidden"
+                />
+                <Button
+                  variant="outlined"
+                  color="primary"
+                  size="small"
+                  disabled={importing}
+                  className="w-full"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {importing ? "Importing..." : "Choose File"}
+                </Button>
               </div>
 
               <div className="rounded-xl bg-blue-50 p-3">

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, forwardRef } from "react";
+import { useState } from "react";
 import { apiGet } from "@/lib/api";
-import { Input, Icon, IconButton } from "@/design-system";
+import { Input, Icon } from "@/design-system";
 import { useDebounce } from "@/hooks/useDebounce";
 
 interface SearchResult {

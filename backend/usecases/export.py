@@ -1,10 +1,9 @@
 import logging
 import sqlite3
-import json
 
 from fastapi import HTTPException
 
-from db import verify_board_access, load_board, create_board, seed_board, log_activity
+from db import verify_board_access, load_board, create_board, log_activity
 
 logger = logging.getLogger(__name__)
 

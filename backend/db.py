@@ -417,23 +417,14 @@ def load_board(conn: sqlite3.Connection, board_id: int, user_id: int | None = No
     Raises:
         ValueError: If board not found or user doesn't own the board
     """
-    # Verify board ownership if user_id provided
-    if user_id is not None:
-        board_row = conn.execute(
-            "SELECT id, user_id, title, description FROM boards WHERE id = ?",
-            (board_id,)
-        ).fetchone()
-        if not board_row:
-            raise ValueError("Board not found")
-        if board_row["user_id"] != user_id:
-            raise ValueError("Access denied")
-    else:
-        board_row = conn.execute(
-            "SELECT id, user_id, title, description FROM boards WHERE id = ?",
-            (board_id,)
-        ).fetchone()
-        if not board_row:
-            raise ValueError("Board not found")
+    board_row = conn.execute(
+        "SELECT id, user_id, title, description FROM boards WHERE id = ?",
+        (board_id,)
+    ).fetchone()
+    if not board_row:
+        raise ValueError("Board not found")
+    if user_id is not None and board_row["user_id"] != user_id:
+        raise ValueError("Access denied")
 
     # Load columns and cards with all metadata
     rows = conn.execute(

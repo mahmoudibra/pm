@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { apiGet } from "@/lib/api";
+import { formatRelativeTime } from "@/lib/format";
 import { Icon, IconButton } from "@/design-system";
-import JSON5 from "json5";
 
 interface Activity {
   id: number;
@@ -47,25 +47,6 @@ export const ActivityFeed = ({ boardId, open, onClose }: ActivityFeedProps) => {
     }
   }, [open, boardId]);
 
-  const formatTime = (dateStr: string) => {
-    const date = new Date(dateStr);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-
-    if (diffMins < 1) return "Just now";
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
-    if (diffMins < 10080) return `${Math.floor(diffMins / 1440)}d ago`;
-
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit'
-    });
-  };
-
   const getActivityIcon = (entityType: string) => {
     switch (entityType) {
       case "board":
@@ -101,7 +82,7 @@ export const ActivityFeed = ({ boardId, open, onClose }: ActivityFeedProps) => {
   const getActivityMessage = (activity: Activity) => {
     let details: any = {};
     try {
-      details = activity.details ? JSON5.parse(activity.details) : {};
+      details = activity.details ? JSON.parse(activity.details) : {};
     } catch {
       details = {};
     }
@@ -212,7 +193,7 @@ export const ActivityFeed = ({ boardId, open, onClose }: ActivityFeedProps) => {
                     {getActivityMessage(activity)}
                   </p>
                   <p className="mt-1 text-xs text-[var(--gray-text)]">
-                    {formatTime(activity.created_at)}
+                    {formatRelativeTime(activity.created_at)}
                   </p>
                 </div>
               </div>

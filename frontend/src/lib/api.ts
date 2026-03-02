@@ -9,37 +9,36 @@ function handleResponse(path: string, res: Response): Response {
   return res;
 }
 
-export async function apiGet(path: string) {
-  return fetch(path, { credentials: "include" }).then((res) => handleResponse(path, res));
+function apiFetch(path: string, options?: RequestInit): Promise<Response> {
+  return fetch(path, { credentials: "include", ...options }).then((res) =>
+    handleResponse(path, res)
+  );
 }
 
-export async function apiPost(path: string, body?: unknown) {
-  return fetch(path, {
-    method: "POST",
+function apiMutate(method: string, path: string, body?: unknown): Promise<Response> {
+  return apiFetch(path, {
+    method,
     headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: body ? JSON.stringify(body) : undefined,
-  }).then((res) => handleResponse(path, res));
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
 }
 
-export async function apiPut(path: string, body: unknown) {
-  return fetch(path, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(body),
-  }).then((res) => handleResponse(path, res));
+export function apiGet(path: string): Promise<Response> {
+  return apiFetch(path);
 }
 
-export async function apiPatch(path: string, body: unknown) {
-  return fetch(path, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(body),
-  }).then((res) => handleResponse(path, res));
+export function apiPost(path: string, body?: unknown): Promise<Response> {
+  return apiMutate("POST", path, body);
 }
 
-export async function apiDelete(path: string) {
-  return fetch(path, { method: "DELETE", credentials: "include" }).then((res) => handleResponse(path, res));
+export function apiPut(path: string, body: unknown): Promise<Response> {
+  return apiMutate("PUT", path, body);
+}
+
+export function apiPatch(path: string, body: unknown): Promise<Response> {
+  return apiMutate("PATCH", path, body);
+}
+
+export function apiDelete(path: string): Promise<Response> {
+  return apiFetch(path, { method: "DELETE" });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { apiGet, apiPost, apiPut, apiDelete } from "@/lib/api";
+import { apiGet, apiPost } from "@/lib/api";
 import { Button, Input, Icon } from "@/design-system";
 
 interface Board {

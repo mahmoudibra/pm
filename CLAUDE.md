@@ -19,6 +19,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
+For detailed frontend and backend-specific information, see `frontend/CLAUDE.md` and `backend/CLAUDE.md`.
+
 ### Frontend (run from `frontend/`)
 
 ```bash
@@ -44,7 +46,7 @@ The start script runs `npm run build` in `frontend/` first, then Docker copies `
 
 ### Backend
 
-Python deps managed with `uv`. No standalone backend dev server command -- run via Docker or `uvicorn main:app` from `backend/`.
+Python deps managed with `uv`. Backend testing: `cd backend && uv run pytest` (requires dev dependencies). Run via Docker or `uvicorn main:app` from `backend/` for standalone development.
 
 ## Architecture
 
@@ -55,12 +57,12 @@ Python deps managed with `uv`. No standalone backend dev server command -- run v
 - `db.py` -- Database functions, migrations (v1 → v2), queries
 - `auth.py` -- Session management
 - `board_updates.py` -- AI action handler
-- `routes/` -- API endpoint definitions (8 modules)
-- `usecases/` -- Business logic layer (10 modules)
+- `routes/` -- API endpoint definitions (11 modules: activity, ai, auth, board, boards, bulk, comments, export, search, stats, tags)
+- `usecases/` -- Business logic layer (12 modules: activity, ai, auth, board, boards, bulk, cards, comments, export, search, stats, tags)
 
 **Database**: SQLite at `/app/data/pm.db` (Docker volume). Schema v2 with 10 tables: `users`, `boards`, `columns`, `cards`, `tags`, `card_tags`, `comments`, `chat_messages`, `activity_logs`, `schema_version`. Foreign keys enforced. Cascade deletes. Automatic migration from v1.
 
-**Deployment**: Single-stage Docker image (python:3.12-slim). Frontend pre-built as static files, served by FastAPI at `/`. Database persisted via Docker volume.
+**Deployment**: Single-stage Docker image (python:3.12-slim). Frontend pre-built as static files, served by FastAPI at `/`. Database persisted via Docker volume. Application runs on port 8000.
 
 ### Frontend State
 
@@ -100,10 +102,10 @@ The AI receives full board state as JSON context including priorities, due dates
 
 ## Testing
 
-- **Unit:** Vitest + React Testing Library, jsdom. Tests in `src/**/*.test.{ts,tsx}` and `backend/test_*.py`.
+- **Unit:** Vitest + React Testing Library, jsdom. Tests in `src/**/*.test.{ts,tsx}`.
 - **E2E:** Playwright (Chromium). Tests in `frontend/tests/`. Base URL `http://127.0.0.1:3000`.
-- **Backend:** pytest + httpx. API integration tests in `backend/test_api.py`.
-- **Coverage:** 130+ test cases, strong coverage across features.
+- **Backend:** pytest + httpx configured in pyproject.toml (dev dependencies).
+- **Coverage:** Comprehensive test suite across frontend features.
 
 ## Coding Standards
 

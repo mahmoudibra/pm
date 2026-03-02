@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { apiGet, apiPost, apiPut, apiDelete } from "@/lib/api";
+import { formatRelativeTime } from "@/lib/format";
 import { Button, Textarea, IconButton } from "@/design-system";
 
 interface Comment {
@@ -101,20 +102,6 @@ export const Comments = ({ cardId }: CommentsProps) => {
     }
   };
 
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-
-    if (diffMins < 1) return "Just now";
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
-    if (diffMins < 10080) return `${Math.floor(diffMins / 1440)}d ago`;
-
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  };
-
   return (
     <div>
       <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]">
@@ -143,7 +130,7 @@ export const Comments = ({ cardId }: CommentsProps) => {
                       {comment.user.username}
                     </span>
                     <span className="ml-2 text-xs text-[var(--gray-text)]">
-                      {formatDate(comment.created_at)}
+                      {formatRelativeTime(comment.created_at)}
                       {comment.created_at !== comment.updated_at && " (edited)"}
                     </span>
                   </div>

@@ -1,12 +1,11 @@
 import sqlite3
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from deps import get_connection, get_current_user_id
 from usecases.export import ExportBoard, ImportBoard
-import json
 
 router = APIRouter(prefix="/api", tags=["export"])
 

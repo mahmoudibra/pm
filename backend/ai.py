@@ -154,7 +154,7 @@ def chat_with_board(
     updates = parsed.get("kanban_updates", None)
 
     # Normalize: empty list -> None
-    if isinstance(updates, list) and len(updates) == 0:
+    if isinstance(updates, list) and not updates:
         updates = None
 
     return {"message": msg, "kanban_updates": updates}

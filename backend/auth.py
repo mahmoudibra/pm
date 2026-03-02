@@ -1,5 +1,4 @@
 import time
-from typing import Optional
 
 from fastapi import HTTPException
 
@@ -9,7 +8,7 @@ SESSION_MAX_AGE = 86400  # 24 hours
 _MAX_SESSIONS = 10000
 
 
-def get_user_id(session_id: Optional[str]) -> int:
+def get_user_id(session_id: str | None) -> int:
     """Validate session cookie and return user_id. Raises 401 if invalid or expired."""
     if not session_id or session_id not in sessions:
         raise HTTPException(status_code=401, detail="Not authenticated")

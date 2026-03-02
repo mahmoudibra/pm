@@ -75,10 +75,7 @@ class GetCurrentUser:
         self.conn = conn
 
     def execute(self, session_id: str | None) -> dict:
-        try:
-            user_id = validate_session(session_id)
-        except HTTPException:
-            raise HTTPException(status_code=401, detail="Not authenticated")
+        user_id = validate_session(session_id)
         row = self.conn.execute("SELECT username FROM users WHERE id = ?", (user_id,)).fetchone()
         if not row:
             raise HTTPException(status_code=401, detail="Not authenticated")

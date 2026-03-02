@@ -1,6 +1,5 @@
 import logging
 import sqlite3
-from typing import Optional
 
 from fastapi import HTTPException
 
@@ -92,11 +91,11 @@ class UpdateCard:
         self,
         user_id: int,
         card_id: int,
-        title: Optional[str] = None,
-        details: Optional[str] = None,
-        priority: Optional[str] = None,
-        due_date: Optional[str] = None,
-        assigned_user_id: Optional[int] = None
+        title: str | None = None,
+        details: str | None = None,
+        priority: str | None = None,
+        due_date: str | None = None,
+        assigned_user_id: int | None = None
     ) -> dict:
         board_id = _get_board_id_for_card(self.conn, card_id, user_id)
 

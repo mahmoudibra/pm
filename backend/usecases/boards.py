@@ -170,13 +170,11 @@ class DuplicateBoard:
             (board_id,)
         ).fetchall()
 
-        old_to_new_tag = {}
         for tag in tags:
-            cursor = self.conn.execute(
+            self.conn.execute(
                 "INSERT INTO tags (board_id, name, color) VALUES (?, ?, ?)",
                 (new_board_id, tag["name"], tag["color"])
             )
-            # Note: We don't track old tag IDs for duplication without cards
 
         log_activity(self.conn, new_board_id, user_id, "create", "board", new_board_id, {
             "duplicated_from": board_id,

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { apiGet } from "@/lib/api";
-import { Icon, IconButton } from "@/design-system";
+import { IconButton } from "@/design-system";
 
 interface BoardStats {
   total_cards: number;
@@ -64,7 +64,7 @@ export const Dashboard = ({ boardId, open, onClose }: DashboardProps) => {
               Board Analytics
             </h2>
             <p className="mt-1 text-sm text-[var(--gray-text)]">
-              Comprehensive insights into your board's activity
+              Comprehensive insights into your board&apos;s activity
             </p>
           </div>
           <IconButton

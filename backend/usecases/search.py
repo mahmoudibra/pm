@@ -1,6 +1,5 @@
 import logging
 import sqlite3
-from typing import Optional
 
 from fastapi import HTTPException
 
@@ -81,10 +80,9 @@ class SearchCards:
                 k.due_date,
                 k.assigned_user_id,
                 k.column_id,
-                c_col.title as column_title,
+                c.title as column_title,
                 u.username as assigned_username
                FROM cards k
-               JOIN columns c_col ON k.column_id = c_col.id
                JOIN columns c ON k.column_id = c.id
                LEFT JOIN users u ON k.assigned_user_id = u.id
                WHERE {where_clause}
